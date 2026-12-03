@@ -46,9 +46,27 @@ export default function DownloadApp({ isLoggedIn = false }: DownloadAppProps) {
   }, [refCode]);
 
   useEffect(() => {
-    const origin = getCleanPublicOrigin(appSettings);
+    const shareOrigin = getCleanPublicOrigin(appSettings);
+    const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+    const isTemporaryHost =
+      !host ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host.includes('ais-dev') ||
+      host.includes('ais-pre') ||
+      host.endsWith('.run.app') ||
+      host === 'secret-scanner-g7cvm.web.app';
+    const canonicalBase =
+      typeof window !== 'undefined' && !Capacitor.isNativePlatform() && !isTemporaryHost
+        ? `${window.location.origin}${basePath}`
+        : shareOrigin;
+
     const prevTitle = document.title;
-    const isDownloadPath = typeof window !== 'undefined' && window.location.pathname.startsWith('/download');
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const strippedPath =
+      basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) || '/' : pathname;
+    const isDownloadPath = strippedPath.startsWith('/download');
     document.title = isDownloadPath
       ? 'FX Arena – Official APK Download'
       : 'FX Arena – Official APK Download & Free Fire Tournaments';
@@ -62,7 +80,7 @@ export default function DownloadApp({ isLoggedIn = false }: DownloadAppProps) {
       document.head.appendChild(canonicalEl);
       created = true;
     }
-    canonicalEl.setAttribute('href', isDownloadPath ? `${origin}/download` : `${origin}/`);
+    canonicalEl.setAttribute('href', isDownloadPath ? `${canonicalBase}/download` : `${canonicalBase}/`);
 
     return () => {
       document.title = prevTitle;

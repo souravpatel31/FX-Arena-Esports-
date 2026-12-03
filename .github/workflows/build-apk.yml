@@ -226,10 +226,11 @@ jobs:
           VITE_BASE_PATH="$PAGES_BASE_PATH" npm run build
           cp dist/index.html dist/404.html
           python3 - << 'EOF'
-          import os, json, textwrap
+          import os, json, textwrap, datetime
 
           site_url = os.environ["VITE_PUBLIC_SITE_URL"].rstrip("/")
           base_path = os.environ["PAGES_BASE_PATH"]
+          today = datetime.date.today().isoformat()
 
           with open("dist/sitemap.xml", "w") as f:
               f.write(textwrap.dedent(f"""\
@@ -237,11 +238,13 @@ jobs:
               <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
                 <url>
                   <loc>{site_url}/</loc>
-                  <changefreq>weekly</changefreq>
+                  <lastmod>{today}</lastmod>
+                  <changefreq>daily</changefreq>
                   <priority>1.0</priority>
                 </url>
                 <url>
                   <loc>{site_url}/download</loc>
+                  <lastmod>{today}</lastmod>
                   <changefreq>weekly</changefreq>
                   <priority>0.9</priority>
                 </url>

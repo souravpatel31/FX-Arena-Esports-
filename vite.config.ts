@@ -37,14 +37,14 @@ export default defineConfig(({mode}) => {
           if (base !== '/') {
             updated = updated
               .replace(/href="\/manifest\.json"/g, `href="${base}manifest.json"`)
+              .replace(/href="\/fx-arena-logo\.png/g, `href="${base}fx-arena-logo.png`)
+              .replace(/href="\/download"/g, `href="${base}download"`)
               .replace(/"\/assets\//g, `"${base}assets/`);
           }
           if (publicSiteUrl) {
-            updated = updated.replace(/https:\/\/fx-arena-esports\.invalid/g, publicSiteUrl);
-          } else {
             updated = updated
-              .replace(/<link rel="canonical" href="https:\/\/fx-arena-esports\.invalid\/" \/>\s*/g, '')
-              .replace(/<meta property="og:url" content="https:\/\/fx-arena-esports\.invalid\/" \/>\s*/g, '');
+              .replace(/https:\/\/fx-arena-esports\.invalid/g, publicSiteUrl)
+              .replace(/https:\/\/fx-arena-esports\.vercel\.app/g, publicSiteUrl);
           }
           if (apkUrl) {
             updated = updated.replace(/https:\/\/fx-arena-esports\.invalid\/FX-Arena-Esports\.apk/g, apkUrl);
